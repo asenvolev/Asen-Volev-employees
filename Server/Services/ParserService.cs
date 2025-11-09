@@ -24,6 +24,7 @@ namespace Services
             var employees = new List<EmployeeProject>();
             using var csvReader = new StreamReader(csvStream);
             var lineNumber = 0;
+            var skippedHeader = false;
             
 
             while(!csvReader.EndOfStream)
@@ -33,9 +34,13 @@ namespace Services
 
                 if (string.IsNullOrWhiteSpace(line)) continue;
 
-                EmployeeProject? employee = ParseRecordToEmployeeProject(line,lineNumber);
+                EmployeeProject? employee = ParseRecordToEmployeeProject(line,lineNumber, !skippedHeader && employees.Count==0);
 
-                if (employee == null) continue;
+                if (employee == null)
+                {
+                    skippedHeader = true;
+                    continue;
+                }
 
                 employees.Add(employee);
             }
@@ -48,7 +53,7 @@ namespace Services
             return employees;
         }
 
-        private EmployeeProject? ParseRecordToEmployeeProject(string record, int lineNumber)
+        private EmployeeProject? ParseRecordToEmployeeProject(string record, int lineNumber, bool mayBeHeader)
         {
             var parts = record.Split(',');
 
@@ -59,7 +64,7 @@ namespace Services
 
             if (!int.TryParse(parts[0].Trim(), out int employeeId))
             {
-                if (lineNumber == 1) return null; // first line can be a header
+                if (mayBeHeader) return null; // first record can be a header
 
                 throw new Exception($"EmployeeId is not an integer on line:{lineNumber}");
             }
