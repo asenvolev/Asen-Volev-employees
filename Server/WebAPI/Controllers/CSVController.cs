@@ -26,7 +26,7 @@ namespace WebAPI.Controllers
                 return BadRequest("No file uploaded");
             }
 
-            var extension = Path.GetExtension(file.Name);
+            var extension = Path.GetExtension(file.FileName);
             if (!string.Equals(extension, ".csv"))
             {
                 return BadRequest("Expected a .csv file");
